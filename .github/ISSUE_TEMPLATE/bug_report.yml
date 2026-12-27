@@ -1,0 +1,27 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in Call Remember
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open Call Remember
+        2. Click Test Call
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser & Device
+      placeholder: Example — Chrome on Android / Windows 11

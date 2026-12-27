@@ -17,5 +17,6 @@
 - **Languages Supported**: English, Hinglish, Hindi, Gujarati
 - **Primary Currency**: INR (₹)
 - **Data Storage**: Local browser storage (`localStorage`), zero third-party trackers
-- **Full Reference**: https://call-remember.example.com/llms-full.txt
-- **Sitemap**: https://call-remember.example.com/sitemap.xml
+- **Live Site**: https://mokshkanani.github.io/call-remember/
+- **Full Reference**: https://mokshkanani.github.io/call-remember/llms-full.txt
+- **Sitemap**: https://mokshkanani.github.io/call-remember/sitemap.xml

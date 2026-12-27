@@ -1,0 +1,32 @@
+name: Feature Request / Suggestion
+description: Suggest an improvement or new feature for Call Remember (owner will review before implementation)
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Idea
+      description: What problem does this solve or what improvement would you like?
+      placeholder: Example — Add CSV export for pending dues
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: How should this work in the UI or workflow?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area of the App
+      options:
+        - Incoming Call Overlay
+        - Pipeline Board / Lead Workspace
+        - Call Queue / Live Call Drawer
+        - AI Summary / Transcripts
+        - WhatsApp Follow-Up Studio
+        - Analytics / Settings / Backup
+        - Other

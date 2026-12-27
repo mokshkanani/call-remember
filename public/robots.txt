@@ -32,4 +32,4 @@ Disallow: /api/
 User-agent: *
 Disallow: /
 
-Sitemap: https://call-remember.example.com/sitemap.xml
+Sitemap: https://mokshkanani.github.io/call-remember/sitemap.xml
