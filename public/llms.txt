@@ -1,0 +1,21 @@
+# Call Remember
+
+> Call-integrated Sales CRM designed for high-volume sales teams receiving 30+ phone calls per day. Never ask "Who is speaking?" again.
+
+## Core Capabilities
+- **Incoming Call Floating Overlay (Simulator)**: Displays Lead ID, Caller Name, Phone, Pipeline Stage, Quotation, Pending Due, Deal Value, Owner, and Last Conversation AI Summary over an Android-style incoming call card.
+- **8-Stage Sales Pipeline**: `New` -> `Contacted` -> `Demo Scheduled` -> `Demo Done` -> `Quotation Sent` -> `Negotiation` -> `Won` -> `Lost`.
+- **Automatic Call Activity Timeline**: Chronological logs for inbound/outbound calls (`Connected`, `No answer`, `Missed`), duration, meetings, quotes, and stage transitions.
+- **Call Audio Player & Multilingual Diarized Transcripts**: Speaker-labeled transcripts (Gujarati, Hindi, Hinglish, English) with clickable timestamps synced to a playable audio scrubber and English AI Summary.
+- **Smart AI Auto-Summarizer & Action Extractor**: Extracts INR amounts, sentiment (`Hot`, `Warm`, `Cold`, `At-Risk`), summary bullets, and follow-up actions from raw notes or call transcripts.
+- **Multilingual Follow-Up Studio**: One-click pre-filled WhatsApp / copyable templates in English, Hinglish, Hindi, and Gujarati.
+- **Today's Priority Call Queue**: Scores leads automatically by overdue follow-ups, pending dues, missed callbacks, deal value, and sentiment.
+- **Privacy-First Local Storage & JSON Backup**: All CRM state stays inside the browser's `localStorage` with schema-validated JSON export/import.
+
+## Quick Facts
+- **Category**: Sales CRM / Call Intelligence Web App
+- **Languages Supported**: English, Hinglish, Hindi, Gujarati
+- **Primary Currency**: INR (₹)
+- **Data Storage**: Local browser storage (`localStorage`), zero third-party trackers
+- **Full Reference**: https://call-remember.example.com/llms-full.txt
+- **Sitemap**: https://call-remember.example.com/sitemap.xml

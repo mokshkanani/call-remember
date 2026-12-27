@@ -1,0 +1,35 @@
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+Disallow: /404.html
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+Disallow: /404.html
+
+User-agent: Applebot
+Allow: /
+Disallow: /api/
+Disallow: /404.html
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+
+User-agent: *
+Disallow: /
+
+Sitemap: https://call-remember.example.com/sitemap.xml

@@ -1,0 +1,23 @@
+# Call Remember — Full Technical & Functional Reference
+
+## Overview
+Call Remember is a call-integrated Sales CRM web application built for call-first Indian SMB workflows. It solves the daily chaos of receiving 30+ phone calls by connecting caller identity, deal stage, quotations, pending dues, speaker-diarized call transcripts, and AI summaries into one fast dark-mode interface.
+
+## Key Modules
+1. **Overview Dashboard**: Live KPIs (Pipeline Value, Pending Dues, Calls Today, Answer Rate, Hot Leads, Overdue Follow-ups), 30+ Calls/Day Caller-ID Shield metric, recent call activity, and quick simulate-call triggers.
+2. **Incoming Call Overlay Simulator**: Trigger an incoming call from any existing lead or a brand-new unknown number. Preview the floating Android overlay with `Details`, `Open in CRM`, `Answer`, and `Decline` (which automatically logs `No answer`). Optional Web Audio ringtone.
+3. **Active Call Drawer**: Live call timer, mute/hold controls, optional browser Web Speech dictation, quick outcome tags, objection battlecards, and automatic AI summarization on hang-up.
+4. **Lead Detail View**: 8-stage horizontal pipeline stepper, call activity timeline with embedded audio player (1x / 1.5x / 2x), speaker-diarized multilingual transcripts with clickable timestamps, English AI Summary, editable Quote / Paid / Due / Deal Value panel, and Attribution metadata (`Source`, `Campaign`, `Adset`, `Ad`, `Form`, `Created`, `First contact`).
+5. **Pipeline Kanban Board**: All 8 stages with stage value totals, due warnings, and quick stage advancement/filters.
+6. **Today's Priority Call Queue**: Auto-prioritized calling queue with score breakdown and instant speed-dial workflow.
+7. **Analytics & Revenue Pulse**: Pure SVG pipeline funnel, call outcome breakdown, revenue vs. dues tracker, and source performance table.
+8. **Follow-Up Studio**: Personalized WhatsApp and copyable follow-up drafts in English, Hinglish, Hindi, and Gujarati.
+9. **Command Palette (`Ctrl+K`)**: Rapid keyboard-first navigation to leads, call simulations, filters, and views.
+10. **Backup & Settings**: Validated JSON import/export, ringtone preferences, and safe demo data reset.
+
+## Security & Privacy Design
+- Zero third-party analytics or ad trackers.
+- Strict Content-Security-Policy and security headers configured in `public/_headers`.
+- Strict schema validation and prototype-pollution guards on imported JSON backups.
+- Safe URL encoding on WhatsApp links (`https://wa.me/`) and React auto-escaping against XSS.
+- Note: Browser-only `localStorage` build — replace with authenticated backend + encrypted storage and RLS before storing sensitive multi-user production customer data.
