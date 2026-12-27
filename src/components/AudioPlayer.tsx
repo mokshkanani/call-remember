@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { Download, Mic, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { formatClock } from '../utils/format';
 import { playSoftBlip } from '../utils/audioSynth';
 
 interface AudioPlayerProps {
   durationSec: number;
+  audioUrl?: string;
   jumpToSec?: number | null;
   jumpToken?: number;
   onTimeUpdate?: (sec: number) => void;
@@ -17,28 +18,45 @@ const WAVE_BARS = [
 
 export function AudioPlayer({
   durationSec,
+  audioUrl,
   jumpToSec = null,
   jumpToken = 0,
   onTimeUpdate,
 }: AudioPlayerProps) {
-  const safeDuration = Math.max(10, Math.floor(durationSec || 60));
+  const safeDuration = Math.max(5, Math.floor(durationSec || 60));
   const [playing, setPlaying] = useState(false);
   const [currentSec, setCurrentSec] = useState(0);
+  const [actualDuration, setActualDuration] = useState(safeDuration);
   const [speed, setSpeed] = useState<1 | 1.5 | 2>(1);
   const [muted, setMuted] = useState(false);
   const tickRef = useRef<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Sync speed & mute on real HTML5 audio recordings
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = speed;
+      audioRef.current.muted = muted;
+    }
+  }, [speed, muted]);
 
   useEffect(() => {
     if (jumpToSec !== null && jumpToSec >= 0) {
-      const clamped = Math.min(safeDuration, jumpToSec);
+      const clamped = Math.min(actualDuration, jumpToSec);
       setCurrentSec(clamped);
       onTimeUpdate?.(clamped);
+      if (audioUrl && audioRef.current) {
+        audioRef.current.currentTime = clamped;
+        audioRef.current.play().catch(() => {});
+      }
       setPlaying(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jumpToken]);
 
+  // Synthesized cadence preview timer only when NO real audioUrl exists
   useEffect(() => {
+    if (audioUrl) return;
     if (!playing) {
       if (tickRef.current !== null) {
         window.clearInterval(tickRef.current);
@@ -53,10 +71,9 @@ export function AudioPlayer({
         const next = prev + 0.25 * speed;
         cadenceCounter += 1;
         if (!muted && cadenceCounter % 5 === 0) {
-          // Subtle speech-cadence preview blip (real call recording replaces this on backend)
           playSoftBlip(320 + ((cadenceCounter * 37) % 180), 40);
         }
-        if (next >= safeDuration) {
+        if (next >= actualDuration) {
           setPlaying(false);
           onTimeUpdate?.(0);
           return 0;
@@ -72,22 +89,67 @@ export function AudioPlayer({
         tickRef.current = null;
       }
     };
-  }, [playing, speed, muted, safeDuration, onTimeUpdate]);
+  }, [audioUrl, playing, speed, muted, actualDuration, onTimeUpdate]);
 
-  const progress = Math.min(100, (currentSec / safeDuration) * 100);
+  const togglePlay = () => {
+    if (audioUrl && audioRef.current) {
+      if (playing) {
+        audioRef.current.pause();
+        setPlaying(false);
+      } else {
+        audioRef.current.play().catch(() => {});
+        setPlaying(true);
+      }
+      return;
+    }
+    setPlaying((p) => !p);
+  };
+
+  const handleSeek = (val: number) => {
+    setCurrentSec(val);
+    onTimeUpdate?.(val);
+    if (audioUrl && audioRef.current) {
+      audioRef.current.currentTime = val;
+    }
+  };
 
   const cycleSpeed = () => {
     setSpeed((prev) => (prev === 1 ? 1.5 : prev === 1.5 ? 2 : 1));
   };
 
+  const progress = Math.min(100, (currentSec / Math.max(1, actualDuration)) * 100);
+
   return (
-    <div className="rounded-xl border border-slate-700/60 bg-slate-950/70 px-3 py-2.5">
+    <div className="rounded-xl border border-slate-700/60 bg-[#070b15] px-3 py-2.5">
+      {audioUrl && (
+        <audio
+          ref={audioRef}
+          src={audioUrl}
+          preload="metadata"
+          onLoadedMetadata={(e) => {
+            const d = e.currentTarget.duration;
+            if (Number.isFinite(d) && d > 0) setActualDuration(Math.ceil(d));
+          }}
+          onTimeUpdate={(e) => {
+            const t = e.currentTarget.currentTime;
+            setCurrentSec(t);
+            onTimeUpdate?.(t);
+          }}
+          onEnded={() => {
+            setPlaying(false);
+            setCurrentSec(0);
+          }}
+        />
+      )}
+
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          onClick={() => setPlaying((p) => !p)}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white transition hover:bg-blue-500 cursor-pointer"
-          aria-label={playing ? 'Pause call preview' : 'Play call preview'}
+          onClick={togglePlay}
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white transition cursor-pointer ${
+            audioUrl ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-blue-600 hover:bg-blue-500'
+          }`}
+          aria-label={playing ? 'Pause call audio' : 'Play call audio'}
         >
           {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 translate-x-[1px]" />}
         </button>
@@ -101,7 +163,11 @@ export function AudioPlayer({
                 <div
                   key={idx}
                   className={`flex-1 rounded-full transition-colors duration-150 ${
-                    isActive ? 'bg-blue-400' : 'bg-slate-700/80'
+                    isActive
+                      ? audioUrl
+                        ? 'bg-emerald-400'
+                        : 'bg-sky-400'
+                      : 'bg-slate-800'
                   }`}
                   style={{ height: `${Math.max(20, heightPct)}%` }}
                 />
@@ -111,22 +177,18 @@ export function AudioPlayer({
           <input
             type="range"
             min={0}
-            max={safeDuration}
+            max={actualDuration}
             step={1}
             value={Math.floor(currentSec)}
-            onChange={(e) => {
-              const val = Number(e.target.value);
-              setCurrentSec(val);
-              onTimeUpdate?.(val);
-            }}
+            onChange={(e) => handleSeek(Number(e.target.value))}
             aria-label="Call recording scrubber"
-            className="h-1 w-full cursor-pointer appearance-none rounded-lg bg-slate-800 accent-blue-500"
+            className="h-1 w-full cursor-pointer appearance-none rounded-lg bg-slate-800 accent-sky-500"
           />
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 text-xs text-slate-400 tabular-nums">
+        <div className="flex items-center gap-1.5 shrink-0 text-xs text-slate-400 tabular-nums">
           <span>
-            {formatClock(currentSec)} / {formatClock(safeDuration)}
+            {formatClock(currentSec)} / {formatClock(actualDuration)}
           </span>
           <button
             type="button"
@@ -144,10 +206,29 @@ export function AudioPlayer({
           >
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </button>
+          {audioUrl && (
+            <a
+              href={audioUrl}
+              download={`call-recording-${Date.now()}.webm`}
+              className="rounded-md p-1 text-emerald-400 hover:bg-emerald-500/15"
+              title="Download real recording (.webm)"
+              aria-label="Download real recording"
+            >
+              <Download className="h-4 w-4" />
+            </a>
+          )}
         </div>
       </div>
-      <p className="mt-1.5 text-[11px] text-slate-500">
-        Audio preview uses synthesized cadence tone synced to transcript timestamps. Connect telephony storage for real call recordings.
+
+      <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-500">
+        {audioUrl ? (
+          <>
+            <Mic className="h-3 w-3 text-emerald-400" />
+            <span className="text-emerald-300">Real microphone recording captured in this session.</span>
+          </>
+        ) : (
+          <span>Demo cadence preview synced to transcript timestamps. Record via Call Now → Record Mic or connect telephony in Connect Calls.</span>
+        )}
       </p>
     </div>
   );

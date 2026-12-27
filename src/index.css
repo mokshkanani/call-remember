@@ -7,17 +7,21 @@
 
 :root {
   color-scheme: dark;
-  --surface-0: #090d16;
-  --surface-1: #0f1523;
-  --surface-2: #151d2e;
-  --surface-3: #1c263b;
+  --surface-0: #060913;
+  --surface-1: #0c1222;
+  --surface-2: #121a30;
+  --surface-3: #192440;
   --border-subtle: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(148, 163, 184, 0.24);
+  --border-strong: rgba(148, 163, 184, 0.28);
 }
 
 html,
 body {
   background-color: var(--surface-0);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(56, 189, 248, 0.11), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 100% 0%, rgba(99, 102, 241, 0.08), transparent 55%);
+  background-attachment: fixed;
   color: #f1f5f9;
   font-family: var(--font-sans);
   overflow-x: hidden;
@@ -25,8 +29,8 @@ body {
 
 /* Clean custom scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -36,33 +40,32 @@ body {
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(148, 163, 184, 0.38);
 }
 
-/* Subtle pulsing ring for incoming calls */
 @keyframes call-ring {
   0% {
-    transform: scale(0.95);
-    opacity: 0.7;
+    transform: scale(0.92);
+    opacity: 0.78;
   }
   70% {
-    transform: scale(1.25);
+    transform: scale(1.32);
     opacity: 0;
   }
   100% {
-    transform: scale(1.25);
+    transform: scale(1.32);
     opacity: 0;
   }
 }
 
 .animate-call-ring {
-  animation: call-ring 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+  animation: call-ring 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
 }
 
 @keyframes float-in {
   0% {
     opacity: 0;
-    transform: translateY(-16px) scale(0.97);
+    transform: translateY(-14px) scale(0.97);
   }
   100% {
     opacity: 1;
@@ -77,7 +80,7 @@ body {
 @keyframes slide-up {
   0% {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(16px);
   }
   100% {
     opacity: 1;
@@ -89,7 +92,12 @@ body {
   animation: slide-up 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Numeric alignment for KPIs and INR figures */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.glass-card {
+  background: linear-gradient(180deg, rgba(16, 24, 44, 0.86), rgba(10, 16, 30, 0.92));
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.65);
 }

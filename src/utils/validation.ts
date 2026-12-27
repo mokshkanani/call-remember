@@ -15,6 +15,7 @@ export const MAX_IMPORT_BYTES = 2_000_000;
 const VALID_STAGES = new Set<string>(PIPELINE_STAGES);
 const VALID_LANGUAGES = new Set<string>(['Gujarati', 'Hindi', 'Hinglish', 'English']);
 const VALID_SENTIMENTS = new Set<string>(['Hot', 'Warm', 'Cold', 'At-Risk']);
+const VALID_STORAGE_SOURCES = new Set<string>(['demo', 'mic_recording', 'webhook', 'manual']);
 const VALID_ACTIVITY_TYPES = new Set<string>([
   'call_in',
   'call_out',
@@ -60,6 +61,7 @@ function sanitizeActivity(raw: unknown): ActivityItem | null {
   const outcomeStr = asString(r.outcome, '', 40);
   const sentimentStr = asString(r.sentiment, '', 40);
   const langStr = asString(r.transcriptLanguage, '', 40);
+  const sourceStr = asString(r.storageSource, '', 40);
 
   const item: ActivityItem = {
     id,
@@ -70,6 +72,9 @@ function sanitizeActivity(raw: unknown): ActivityItem | null {
 
   if (VALID_OUTCOMES.has(outcomeStr)) {
     item.outcome = outcomeStr as CallOutcome;
+  }
+  if (VALID_STORAGE_SOURCES.has(sourceStr)) {
+    item.storageSource = sourceStr as ActivityItem['storageSource'];
   }
   if (typeof r.durationSec === 'number' && Number.isFinite(r.durationSec) && r.durationSec >= 0) {
     item.durationSec = Math.min(Math.floor(r.durationSec), 86400);
@@ -184,7 +189,7 @@ function sanitizeLead(raw: unknown): Lead | null {
     email: asString(r.email, '', 160),
     city: asString(r.city, '', 80),
     stage,
-    owner: asString(r.owner, 'Darshan Patel', 80),
+    owner: asString(r.owner, 'Moksh Kanani', 80),
     language,
     quoteAmount,
     paidAmount: asNonNegativeNumber(r.paidAmount, 0),
@@ -240,8 +245,14 @@ function sanitizeSettings(raw: unknown, fallback: AppSettings): AppSettings {
     defaultLanguage: VALID_LANGUAGES.has(langStr)
       ? (langStr as LeadLanguage)
       : fallback.defaultLanguage,
-    dailyCallGoal: Math.max(5, Math.min(200, Math.floor(asNonNegativeNumber(r.dailyCallGoal, fallback.dailyCallGoal)))),
+    dailyCallGoal: Math.max(
+      5,
+      Math.min(200, Math.floor(asNonNegativeNumber(r.dailyCallGoal, fallback.dailyCallGoal)))
+    ),
     teamMembers: team.length > 0 ? team : fallback.teamMembers,
+    showGuideBanner:
+      typeof r.showGuideBanner === 'boolean' ? r.showGuideBanner : fallback.showGuideBanner,
+    webhookEndpoint: asString(r.webhookEndpoint, fallback.webhookEndpoint, 240),
   };
 }
 
@@ -285,7 +296,7 @@ export function validateCrmJson(
   return {
     ok: true,
     state: {
-      version: 1,
+      version: 2,
       leads,
       settings: sanitizeSettings(record.settings, defaultSettings),
     },

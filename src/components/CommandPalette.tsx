@@ -66,7 +66,7 @@ export function CommandPalette({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search name, LD-0009, phone, city, or type 'due'…"
+            placeholder="Search name, LD-0101, phone, city, or type 'due'…"
             className="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none"
           />
           <button
@@ -92,11 +92,11 @@ export function CommandPalette({
             className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs text-slate-200 hover:bg-slate-800/80 cursor-pointer"
           >
             <UserPlus className="h-4 w-4 text-emerald-400" />
-            Simulate Incoming Call from Unknown Number
+            Simulate Demo Ring from Unknown Number
           </button>
 
           <div className="flex flex-wrap gap-1.5 px-2 py-1">
-            {(['dashboard', 'queue', 'pipeline', 'analytics'] as const).map((view) => (
+            {(['dashboard', 'vault', 'connect', 'queue', 'pipeline', 'analytics'] as const).map((view) => (
               <button
                 key={view}
                 type="button"

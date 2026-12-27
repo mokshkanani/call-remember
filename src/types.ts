@@ -46,6 +46,8 @@ export interface ActivityItem {
   transcriptLanguage?: LeadLanguage;
   transcript?: TranscriptTurn[];
   hasAudio?: boolean;
+  audioUrl?: string; // Session blob URL when recorded via browser microphone
+  storageSource?: 'demo' | 'mic_recording' | 'webhook' | 'manual';
   detectedAmounts?: number[];
   sentiment?: Sentiment;
   nextAction?: string;
@@ -71,8 +73,8 @@ export interface FollowUpTask {
 }
 
 export interface Lead {
-  id: string; // UUID or safe id
-  code: string; // e.g. LD-0009
+  id: string;
+  code: string; // e.g. LD-0101
   name: string;
   company: string;
   phone: string;
@@ -85,11 +87,11 @@ export interface Lead {
   paidAmount: number;
   dueAmount: number;
   dealValue: number;
-  dealSourceLabel: string; // e.g. "phone call"
+  dealSourceLabel: string;
   sentiment: Sentiment;
   tags: string[];
-  nextFollowUpDate: string | null; // YYYY-MM-DD
-  lastConversationAt: string | null; // ISO string
+  nextFollowUpDate: string | null;
+  lastConversationAt: string | null;
   lastConversationSummary: string[];
   attribution: LeadAttribution;
   tasks: FollowUpTask[];
@@ -102,6 +104,8 @@ export interface AppSettings {
   defaultLanguage: LeadLanguage;
   dailyCallGoal: number;
   teamMembers: string[];
+  showGuideBanner: boolean;
+  webhookEndpoint: string;
 }
 
 export interface CrmState {
@@ -112,9 +116,11 @@ export interface CrmState {
 
 export type ActiveView =
   | 'dashboard'
+  | 'queue'
   | 'pipeline'
   | 'lead'
-  | 'queue'
+  | 'vault'
+  | 'connect'
   | 'analytics';
 
 export interface ActiveCallSession {
@@ -129,7 +135,7 @@ export interface ActiveCallSession {
 }
 
 export interface IncomingCallRequest {
-  leadId: string | null; // null = unknown new caller
+  leadId: string | null;
   phone: string;
   callerLabel: string;
   ringStartedAtMs: number;

@@ -1,7 +1,7 @@
-# Call Remember
+# Call Remember (v2)
 
-> **Never ask *"Who is speaking?"* (*"કોણ બોલો છો?"*) again.**  
-> A fast, dark-mode, **call-integrated Sales CRM** built for high-volume sales teams receiving **30+ phone calls per day**.
+> **Every caller's full history, before you say hello.**  
+> A modern, dark-mode, **call-integrated Sales CRM** built for high-volume sales teams receiving **30+ phone calls per day**.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563EB?style=for-the-badge)](https://mokshkanani.github.io/call-remember/)
 [![CI & Deploy](https://github.com/mokshkanani/call-remember/actions/workflows/deploy.yml/badge.svg)](https://github.com/mokshkanani/call-remember/actions/workflows/deploy.yml)
@@ -11,47 +11,28 @@
 
 ---
 
-## Why Call Remember?
+## How Call Remember Works (3 Clear Steps)
 
-When a business owner or sales rep receives **30–80 calls a day**, it is impossible to remember every caller's deal stage, last quoted price, pending payment, or previous commitment.
-
-**Call Remember** brings everything into one instant workflow:
-1. **Before you pick up** → See Caller ID, Stage, Quote, Due, Value, Owner & AI bullets on the incoming call card.
-2. **During the call** → Track call timer, dictate/type notes, tag outcomes, and read instant objection battlecards.
-3. **After hanging up** → Auto-summarize Gujarati / Hindi / Hinglish / English notes into structured bullets, INR amounts, sentiment, and follow-up tasks.
-4. **Next step** → Send a personalized multilingual WhatsApp message in one click.
+1. **Try Call Demo (`Demo Ring Overlay`)** — Opens a safe, interactive phone overlay preview inside your browser showing Lead ID, Name, Stage, **Quote**, **Due**, **Deal Value**, **Owner**, and **Last Conversation** AI bullets *(no real SIM call is placed)*. Tap **Answer & Record** to test live call notes & real browser microphone recording (`MediaRecorder`).
+2. **Connect Real Calls (`Connect Calls` tab)** — Connect your **Android Caller-ID companion app** or **Exotel / Knowlarity / Twilio** cloud telephony number to an HTTPS webhook endpoint (starter Cloudflare Worker code included!). Test real incoming webhook events right inside the UI.
+3. **Saved Call Vault (`Saved Vault` tab)** — Every call summary, speaker-diarized transcript, detected `₹` amount, follow-up action, and recorded audio clip is saved and searchable across **all leads** in one vault. Browser storage (`localStorage` key `call_remember_crm_v2`) persists everything locally with one-click **Markdown (`.md`)** and **Full JSON Backup (`.json`)** exports.
 
 ---
 
-## Core Features
+## Core & Creative Features
 
-| Feature | What It Does |
+| Feature | Description |
 |---|---|
-| **Incoming Call Floating Overlay (Simulator)** | Android-style ringing overlay showing Lead ID (`LD-0009`), Name, Phone, Pipeline Stage, **Quote**, **Due**, **Deal Value**, **Owner**, and **Last Conversation** AI summary. Includes `Details`, `Open in CRM`, `Answer Live`, `Decline (Log No answer)`, and **Unknown Caller auto-lead creation**. |
-| **8-Stage Interactive Sales Pipeline** | `New` → `Contacted` → `Demo Scheduled` → `Demo Done` → `Quotation Sent` → `Negotiation` → `Won` → `Lost`. Clickable horizontal stepper on Lead Detail **plus** a filterable Kanban Board with stage deal value totals. |
-| **Auto Phone-to-CRM Activity Timeline** | Chronological logs for inbound/outbound calls (`Connected`, `No answer`, `Missed`), durations, meetings, quotations, WhatsApp follow-ups, and stage transitions. |
-| **Audio Scrubber + Multilingual Diarized Transcripts** | Embedded playback preview (`1x / 1.5x / 2x`) synced to **clickable speaker-labeled timestamps** in **Gujarati, Hindi, Hinglish, and English**, paired with English AI Summary bullets. |
-
----
-
-## Extra Creative Features
-
-- **Smart In-Browser AI Auto-Summarizer** — Paste raw transcripts or call notes in Gujarati, Hindi, Hinglish, or English to extract summary bullets, detected `₹` amounts (`₹13,000`, `5k`, `1.5 lakh`), sentiment (`Hot`, `Warm`, `Cold`, `At-Risk`), and auto-created follow-up tasks.
-- **Active Call Drawer + Objection Battlecards** — Live timer, mute/hold controls, optional browser Web Speech voice dictation, quick tags (`Price Objection`, `UPI Pending`, `Needs Demo`), and instant objection-handling scripts.
-- **Today's Priority Call Queue ("Power Dialer")** — Auto-scores every lead by overdue follow-ups, pending dues, unreturned missed calls, sentiment, pipeline stage, and deal value.
-- **Multilingual Follow-Up Studio (WhatsApp)** — Pre-filled editable drafts in **Gujarati, Hinglish, Hindi, and English** across 5 templates (*Post-Call Recap*, *Quotation Follow-up*, *Payment Due Reminder*, *Meeting Confirmation*, *No-Answer Retry*) with safe `wa.me` links and automatic activity logging.
-- **Revenue Pulse Analytics** — Pure SVG pipeline value funnel, call outcome breakdown, collected vs. pending revenue tracker, and source attribution table.
-- **Global Command Palette (`Ctrl+K` / `⌘K`)** — Instant keyboard search across names, codes (`LD-0009`), phone numbers, cities, and `due` filter.
-- **Privacy-First JSON Backup & Restore** — Export/import CRM state with strict schema validation, 2 MB file size limit, and prototype-pollution guards.
-
----
-
-## Real-World Use Cases
-
-- **SMB Owners & Founders** — Handle 30+ daily inquiries without forgetting quotes or commitments.
-- **B2B & Field Sales Teams** — Track demos, negotiations, payment milestones, and call outcomes across Rajkot, Surat, Ahmedabad, Mumbai, Jaipur, Pune, and beyond.
-- **Clinics, Salons & Service Studios** — Identify returning callers, package balances, and missed callbacks instantly.
-- **Export & Wholesale Dealers** — Search multilingual call notes (Gujarati/Hindi/Hinglish/English) and trigger rapid follow-ups.
+| **Overview Dashboard + 3-Step Guide** | First-visit plain-language onboarding, 1-click Demo Caller cards (`Rohan`, `Ananya`, `Siddharth`, `Unknown Caller`), pipeline KPIs, daily call goal gauge, and recent saved summaries. |
+| **Demo Ring Overlay Simulator** | Android-style incoming call card with `Details`, `Open in CRM`, `Decline (Log No answer)`, `Answer & Record`, optional ringtone toggle, and **Unknown Caller auto-lead creation**. |
+| **Live Call Drawer + Real Mic Recording** | Live timer, Mute/Hold, **Record Mic** (`MediaRecorder` → real playable & downloadable `.webm` audio!), optional Web Speech live voice-to-text, quick tags, and **Instant Objection Battlecards**. |
+| **Saved Call Vault** | Centralized searchable archive of every AI summary & recording across all leads with live browser storage KB meter, language/sentiment/source filters, and `.md` / `.json` export. |
+| **Connect Calls Hub** | Explains Demo Mode vs. Real SIM/Cloud Telephony, provides copyable JSON payloads + starter Cloudflare Worker handler, and includes a **Live Webhook Simulator** that saves calls directly into the CRM & Vault. |
+| **8-Stage Interactive Pipeline** | `New` → `Contacted` → `Demo Scheduled` → `Demo Done` → `Quotation Sent` → `Negotiation` → `Won` → `Lost` (horizontal stepper + filterable Kanban board). |
+| **Multilingual Diarized Transcripts + AI Summary** | Clickable speaker timestamps (`Gujarati`, `Hindi`, `Hinglish`, `English`) synced to the audio scrubber + automatic INR amount & sentiment extraction. |
+| **Today's Priority Call Queue** | Auto-scores leads by overdue follow-ups, pending dues, unreturned missed calls, sentiment, stage, and deal value. |
+| **WhatsApp Follow-Up Studio** | Pre-filled editable drafts in Gujarati, Hinglish, Hindi, and English across 5 presets with safe `wa.me` links and timeline logging. |
+| **Revenue Pulse Analytics & `Ctrl+K` Palette** | Pipeline value funnel, call outcomes, source attribution table, and instant keyboard search (`Ctrl+K` / `C`). |
 
 ---
 
@@ -60,47 +41,37 @@ When a business owner or sales rep receives **30–80 calls a day**, it is impos
 | Shortcut | Action |
 |---|---|
 | `Ctrl+K` / `⌘K` | Open quick search & command palette |
-| `C` | Simulate an incoming call overlay for the active lead |
+| `C` | Open Demo Ring Overlay for active lead |
 | `Esc` | Close open modal or command palette |
 
 ---
 
-## Run Locally
+## Run Locally & Verify
 
 ```bash
 git clone https://github.com/mokshkanani/call-remember.git
 cd call-remember
 npm install
-npm run dev
-```
-
-### Verify (Tests, Typecheck & Build)
-
-```bash
-npm run test     # Runs Vitest unit tests (12 tests)
-npm run build    # Runs tsc --noEmit && vite build
-npm run preview  # Previews production dist/ locally
+npm run dev      # Start local dev server
+npm run test     # Run Vitest unit tests (13 tests)
+npm run build    # Typecheck (tsc --noEmit) + Vite production build
 ```
 
 ---
 
-## Privacy & Security
+## Privacy, Security & Architecture
 
-- **100% Local Browser Storage (`localStorage`)** — Zero backend servers, zero tracking scripts, zero cookies, zero ads.
-- **Hardened Imports & Links** — JSON import validates types, enforces a 2 MB size cap, and blocks `__proto__`, `constructor`, and `prototype` keys; WhatsApp links use strict `encodeURIComponent`.
-- **Production Headers** — Ready-to-use security headers included in [`public/_headers`](./public/_headers) (CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, `CORP`) for Cloudflare Pages / Netlify deployments.
-- **Note for Multi-User Production**: This demo build uses browser `localStorage`. Before storing real multi-user customer data, add an authenticated backend with database Row Level Security (RLS) and encrypted recording storage.
+- **Demo Mode (`localStorage`)**: All text data lives in your browser under `call_remember_crm_v2` — zero external trackers, zero cookies, zero ads. Real mic recordings created via **Record Mic** use in-session browser `blob:` URLs for instant playback & `.webm` download.
+- **Production Cloud Hook**: GitHub Pages is static hosting. For 24×7 real SIM/telecom webhooks and permanent multi-device recording storage, deploy the starter handler from **Connect Calls** onto **Cloudflare Workers** or **Supabase Edge Functions** with Row Level Security (RLS) and encrypted storage.
+- **Strict Import Validation**: JSON imports cap at 2 MB, sanitize schemas, and block prototype-pollution keys (`__proto__`, `constructor`, `prototype`).
 
 ---
 
 ## Suggest Improvements or Add a Feature (Owner Review Required)
 
-Nobody can push directly to `main` without **review and approval**. If you want to fix a bug, improve the UI, or suggest a new feature:
+`main` is protected — **nobody can push directly without review and approval**:
+1. Open a [Feature Request](https://github.com/mokshkanani/call-remember/issues/new?template=feature_request.yml) or [Bug Report](https://github.com/mokshkanani/call-remember/issues/new?template=bug_report.yml).
+2. Fork the repo, create a branch (`feat/your-idea`), and verify `npm run test` + `npm run build`.
+3. Open a Pull Request against `main`. CI checks run automatically, and once `@mokshkanani` reviews & approves, the change merges and auto-deploys to GitHub Pages.
 
-1. **Propose an Idea First (Recommended)** — Open a [Feature Request](https://github.com/mokshkanani/call-remember/issues/new?template=feature_request.yml) or [Bug Report](https://github.com/mokshkanani/call-remember/issues/new?template=bug_report.yml) so the owner can review and discuss it first.
-2. **Fork & Branch** — Fork this repo and create a feature branch (`feat/your-idea` or `fix/issue-name`).
-3. **Make Changes & Verify** — Run `npm run test` and `npm run build` locally.
-4. **Open a Pull Request** — Submit a PR against `main`. Automated CI checks (`npm ci`, tests, TypeScript check, production build) will run automatically.
-5. **Owner Approval & Deploy** — Only after the repository owner **reviews and approves** your PR will it be merged into `main` and automatically deployed to the live site!
-
-See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for full guidelines.
+See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for details.

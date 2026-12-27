@@ -5,6 +5,7 @@ import {
   ExternalLink,
   Phone,
   PhoneOff,
+  PlugZap,
   Sparkles,
   UserPlus,
   Volume2,
@@ -25,6 +26,7 @@ interface IncomingCallOverlayProps {
   onDismiss: () => void;
   onOpenInCrm: (leadId: string) => void;
   onCreateAndOpen: () => void;
+  onOpenConnect: () => void;
 }
 
 const STAGE_BADGE_COLORS: Record<string, string> = {
@@ -48,6 +50,7 @@ export function IncomingCallOverlay({
   onDismiss,
   onOpenInCrm,
   onCreateAndOpen,
+  onOpenConnect,
 }: IncomingCallOverlayProps) {
   const [expanded, setExpanded] = useState(false);
 
@@ -62,50 +65,47 @@ export function IncomingCallOverlay({
     };
   }, [ringtoneEnabled, request.ringStartedAtMs]);
 
-  const handleKeyStop = (fn: () => void) => {
+  const handleAction = (fn: () => void) => {
     stopRingtone();
     fn();
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
-      aria-label="Incoming call CRM overlay simulator"
+      aria-label="Incoming call overlay demo preview"
     >
-      {/* Android Phone Simulator Shell */}
-      <div className="relative w-full max-w-[390px] overflow-hidden rounded-[34px] border border-slate-700/80 bg-gradient-to-b from-[#0b1120] via-[#090d16] to-[#05080f] p-4 shadow-2xl shadow-black/80 animate-float-in">
-        {/* Top Phone Status & Ringtone toggle */}
+      <div className="relative w-full max-w-[390px] overflow-hidden rounded-[36px] border border-slate-700/80 bg-gradient-to-b from-[#0f1830] via-[#090f1d] to-[#050811] p-4 shadow-2xl shadow-black/90 animate-float-in">
+        {/* Status bar */}
         <div className="mb-3 flex items-center justify-between px-2 text-[11px] text-slate-400">
-          <span className="font-mono tracking-tight">9:41</span>
-          <span className="rounded-full bg-slate-900/90 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-emerald-400 border border-emerald-500/25">
-            Incoming Call • Simulator
+          <span className="font-mono">9:41</span>
+          <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300 border border-emerald-500/30">
+            Demo Ring Preview
           </span>
           <button
             type="button"
             onClick={onToggleRingtone}
-            className="rounded-full p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100 cursor-pointer"
-            title={ringtoneEnabled ? 'Mute ringtone' : 'Unmute ringtone'}
+            className="rounded-full p-1 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer"
             aria-label={ringtoneEnabled ? 'Mute ringtone' : 'Unmute ringtone'}
           >
             {ringtoneEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
           </button>
         </div>
 
-        {/* Floating Call Remember Overlay Card */}
-        <div className="rounded-2xl border border-blue-500/35 bg-[#101829]/95 p-3.5 shadow-xl shadow-blue-950/40">
-          {/* Header Row */}
+        {/* Floating Call Remember Card */}
+        <div className="rounded-2xl border border-sky-500/40 bg-[#101a30]/95 p-3.5 shadow-xl shadow-blue-950/50">
           <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-blue-300 uppercase">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-sky-300 uppercase">
               <Sparkles className="h-3.5 w-3.5 text-sky-400" />
               <span>Call Remember • {lead ? lead.code : 'NEW CALLER'}</span>
             </div>
             <button
               type="button"
-              onClick={() => handleKeyStop(onDismiss)}
+              onClick={() => handleAction(onDismiss)}
               className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer"
-              aria-label="Dismiss overlay"
+              aria-label="Close demo preview"
             >
               <X className="h-4 w-4" />
             </button>
@@ -113,11 +113,10 @@ export function IncomingCallOverlay({
 
           {lead ? (
             <>
-              {/* Caller Identity Row */}
               <div className="flex items-start gap-3">
                 <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-sm font-bold text-white shadow-inner">
                   {getInitials(lead.name)}
-                  <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#101829] bg-emerald-400" />
+                  <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#101a30] bg-emerald-400" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
@@ -130,28 +129,26 @@ export function IncomingCallOverlay({
                       {lead.stage}
                     </span>
                   </div>
-                  <p className="truncate text-xs text-slate-400 font-mono">{lead.phone}</p>
+                  <p className="truncate text-xs text-slate-300 font-mono">{lead.phone}</p>
                   <p className="truncate text-[11px] text-slate-500">
                     {lead.company} • {lead.city}
                   </p>
                 </div>
               </div>
 
-              {/* 3 Summary Metric Tiles (Exact Reel Layout) */}
               <div className="mt-3.5 grid grid-cols-3 gap-2">
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-2">
+                <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-2">
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                     Quote
                   </div>
-                  <div className="mt-0.5 text-sm font-bold text-slate-100 tabular-nums">
+                  <div className="mt-0.5 text-sm font-bold text-white tabular-nums">
                     {lead.quoteAmount !== null ? formatINR(lead.quoteAmount) : '—'}
                   </div>
                   <div className="truncate text-[10px] text-slate-500">
                     {lead.quoteAmount !== null ? 'Shared' : 'No quotation'}
                   </div>
                 </div>
-
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-2">
+                <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-2">
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                     Due
                   </div>
@@ -166,8 +163,7 @@ export function IncomingCallOverlay({
                     {lead.dueAmount > 0 ? 'Pending' : 'Nothing pending'}
                   </div>
                 </div>
-
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-2">
+                <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-2">
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                     Value
                   </div>
@@ -178,14 +174,12 @@ export function IncomingCallOverlay({
                 </div>
               </div>
 
-              {/* Owner */}
               <div className="mt-3 flex items-center justify-between text-xs">
                 <span className="text-slate-500">Owner</span>
                 <span className="font-medium text-slate-200">{lead.owner}</span>
               </div>
 
-              {/* Last Conversation AI Summary */}
-              <div className="mt-2.5 rounded-xl border border-slate-800/90 bg-slate-950/60 p-2.5">
+              <div className="mt-2.5 rounded-xl border border-slate-800 bg-slate-950/65 p-2.5">
                 <div className="mb-1.5 flex items-center justify-between text-[10px]">
                   <span className="font-semibold uppercase tracking-wider text-sky-400">
                     Last Conversation
@@ -194,32 +188,24 @@ export function IncomingCallOverlay({
                     {formatDateTime(lead.lastConversationAt)}
                   </span>
                 </div>
-                {lead.lastConversationSummary.length > 0 ? (
-                  <ul className="space-y-1 text-[11px] leading-snug text-slate-300">
-                    {lead.lastConversationSummary.slice(0, expanded ? 4 : 2).map((point, idx) => (
-                      <li key={idx} className="flex gap-1.5">
-                        <span className="text-blue-400">•</span>
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-[11px] text-slate-400">No previous call summary yet.</p>
-                )}
+                <ul className="space-y-1 text-[11px] leading-snug text-slate-300">
+                  {(lead.lastConversationSummary.length > 0
+                    ? lead.lastConversationSummary.slice(0, expanded ? 4 : 2)
+                    : ['No previous summary saved yet.']
+                  ).map((point, idx) => (
+                    <li key={idx} className="flex gap-1.5">
+                      <span className="text-sky-400">•</span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              {/* Expandable Extra Details */}
               {expanded && (
-                <div className="mt-2.5 rounded-xl border border-slate-800/80 bg-slate-900/50 p-2.5 text-[11px] space-y-1">
+                <div className="mt-2.5 rounded-xl border border-slate-800/80 bg-slate-900/60 p-2.5 text-[11px] space-y-1">
                   <div className="flex justify-between">
                     <span className="text-slate-500">Source</span>
                     <span className="text-slate-200">{lead.attribution.source}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Campaign</span>
-                    <span className="text-slate-200 truncate max-w-[180px]">
-                      {lead.attribution.campaign}
-                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Sentiment</span>
@@ -232,20 +218,19 @@ export function IncomingCallOverlay({
                 </div>
               )}
 
-              {/* Overlay Card Buttons */}
               <div className="mt-3 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setExpanded((e) => !e)}
-                  className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-800 cursor-pointer"
+                  className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 cursor-pointer"
                 >
                   Details
                   {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleKeyStop(() => onOpenInCrm(lead.id))}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-500 cursor-pointer"
+                  onClick={() => handleAction(() => onOpenInCrm(lead.id))}
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-500 cursor-pointer"
                 >
                   Open in CRM
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -268,7 +253,7 @@ export function IncomingCallOverlay({
               </div>
               <button
                 type="button"
-                onClick={() => handleKeyStop(onCreateAndOpen)}
+                onClick={() => handleAction(onCreateAndOpen)}
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-500 cursor-pointer"
               >
                 <UserPlus className="h-3.5 w-3.5" />
@@ -278,27 +263,27 @@ export function IncomingCallOverlay({
           )}
         </div>
 
-        {/* Android Native Incoming Call Footer Controls */}
-        <div className="mt-8 mb-3 flex flex-col items-center">
+        {/* Native Phone Footer */}
+        <div className="mt-6 mb-2 flex flex-col items-center">
           <div className="relative mb-2">
             <span className="absolute inset-0 rounded-full bg-emerald-500/30 animate-call-ring" />
-            <div className="relative flex h-12 w-12 items-center justify-center rounded-full bg-slate-900 border border-slate-700 text-slate-200">
+            <div className="relative flex h-12 w-12 items-center justify-center rounded-full bg-slate-900 border border-slate-700">
               <Phone className="h-5 w-5 text-emerald-400" />
             </div>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-300">
             {lead ? `${lead.name} is calling…` : `${request.phone} is calling…`}
           </p>
           <p className="mt-0.5 text-[10px] text-slate-500">
-            Never ask &ldquo;કોણ બોલો છો?&rdquo; again
+            Interactive preview — no real SIM call is triggered
           </p>
 
-          <div className="mt-6 flex w-full items-center justify-around px-6">
+          <div className="mt-5 flex w-full items-center justify-around px-6">
             <button
               type="button"
-              onClick={() => handleKeyStop(onDecline)}
+              onClick={() => handleAction(onDecline)}
               className="flex flex-col items-center gap-1.5 group cursor-pointer"
-              aria-label="Decline call and log No answer"
+              aria-label="Decline demo call and log No answer"
             >
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-600 text-white shadow-lg shadow-rose-950/60 transition group-hover:scale-105 group-hover:bg-rose-500">
                 <PhoneOff className="h-6 w-6" />
@@ -310,18 +295,27 @@ export function IncomingCallOverlay({
 
             <button
               type="button"
-              onClick={() => handleKeyStop(onAnswer)}
+              onClick={() => handleAction(onAnswer)}
               className="flex flex-col items-center gap-1.5 group cursor-pointer"
-              aria-label="Answer call"
+              aria-label="Answer live call console"
             >
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-950/60 transition group-hover:scale-105 group-hover:bg-emerald-500">
                 <Phone className="h-6 w-6" />
               </span>
               <span className="text-[11px] text-slate-400 group-hover:text-emerald-300">
-                Answer Live
+                Answer & Record
               </span>
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => handleAction(onOpenConnect)}
+            className="mt-4 inline-flex items-center gap-1 text-[11px] text-sky-400 hover:text-sky-300 cursor-pointer"
+          >
+            <PlugZap className="h-3 w-3" />
+            Want real SIM / Twilio calls? See Connect Calls →
+          </button>
         </div>
       </div>
     </div>

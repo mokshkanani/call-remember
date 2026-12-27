@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  Archive,
   ArrowLeft,
   CalendarClock,
   Check,
@@ -10,6 +11,7 @@ import {
   Copy,
   FileText,
   MessageCircle,
+  Mic,
   Phone,
   PhoneIncoming,
   PhoneMissed,
@@ -39,6 +41,7 @@ interface LeadDetailViewProps {
   allLeads: Lead[];
   onSelectLead: (leadId: string) => void;
   onBack: () => void;
+  onOpenVault: () => void;
   onChangeStage: (leadId: string, stage: PipelineStage) => void;
   onUpdateLead: (leadId: string, patch: Partial<Lead>) => void;
   onToggleTask: (leadId: string, taskId: string) => void;
@@ -63,10 +66,11 @@ function ActivityRow({ activity }: { activity: ActivityItem }) {
     Boolean(activity.summaryBullets?.length) ||
     Boolean(activity.transcript?.length) ||
     Boolean(activity.hasAudio) ||
+    Boolean(activity.audioUrl) ||
     Boolean(activity.body);
 
   const [open, setOpen] = useState(
-    Boolean(activity.summaryBullets?.length || activity.transcript?.length)
+    Boolean(activity.summaryBullets?.length || activity.transcript?.length || activity.audioUrl)
   );
   const [jumpState, setJumpState] = useState<{ sec: number | null; token: number }>({
     sec: null,
@@ -97,7 +101,7 @@ function ActivityRow({ activity }: { activity: ActivityItem }) {
   })();
 
   return (
-    <div className="rounded-xl border border-slate-800/80 bg-[#0e1525] p-3.5 transition hover:border-slate-700/80">
+    <div className="glass-card rounded-2xl p-3.5 transition hover:border-slate-700/90">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-start gap-2.5 min-w-0">
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 border border-slate-800">
@@ -117,6 +121,17 @@ function ActivityRow({ activity }: { activity: ActivityItem }) {
                   }`}
                 >
                   {activity.outcome}
+                </span>
+              )}
+              {activity.storageSource === 'mic_recording' && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                  <Mic className="h-2.5 w-2.5" />
+                  Real Mic
+                </span>
+              )}
+              {activity.storageSource === 'webhook' && (
+                <span className="rounded-full border border-violet-500/30 bg-violet-500/15 px-2 py-0.5 text-[10px] font-semibold text-violet-300">
+                  Webhook
                 </span>
               )}
               {typeof activity.durationSec === 'number' && activity.durationSec > 0 && (
@@ -152,9 +167,10 @@ function ActivityRow({ activity }: { activity: ActivityItem }) {
 
       {open && hasDetails && (
         <div className="mt-3.5 space-y-3 border-t border-slate-800/80 pt-3">
-          {activity.hasAudio && (
+          {(activity.hasAudio || activity.audioUrl) && (
             <AudioPlayer
               durationSec={activity.durationSec || 60}
+              audioUrl={activity.audioUrl}
               jumpToSec={jumpState.sec}
               jumpToken={jumpState.token}
               onTimeUpdate={setActiveSec}
@@ -162,14 +178,14 @@ function ActivityRow({ activity }: { activity: ActivityItem }) {
           )}
 
           {activity.summaryBullets && activity.summaryBullets.length > 0 && (
-            <div className="rounded-xl border border-blue-500/20 bg-blue-950/20 p-3">
+            <div className="rounded-xl border border-sky-500/20 bg-sky-950/20 p-3">
               <div className="mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-sky-400">
                   <Sparkles className="h-3 w-3" />
-                  AI Summary
+                  AI Summary (Saved in Vault)
                 </span>
                 {activity.detectedAmounts && activity.detectedAmounts.length > 0 && (
-                  <span className="text-[10px] text-slate-400 tabular-nums">
+                  <span className="text-[10px] text-emerald-300 font-mono tabular-nums">
                     Detected: {activity.detectedAmounts.slice(0, 3).map(formatINR).join(', ')}
                   </span>
                 )}
@@ -183,7 +199,7 @@ function ActivityRow({ activity }: { activity: ActivityItem }) {
                 ))}
               </ul>
               {activity.nextAction && (
-                <p className="mt-2 border-t border-blue-500/15 pt-2 text-[11px] text-emerald-300">
+                <p className="mt-2 border-t border-sky-500/15 pt-2 text-[11px] text-emerald-300">
                   Next step: {activity.nextAction}
                 </p>
               )}
@@ -197,15 +213,13 @@ function ActivityRow({ activity }: { activity: ActivityItem }) {
                   Transcript • {activity.transcriptLanguage ?? 'Multilingual'} •{' '}
                   {activity.transcript.length} turns
                 </span>
-                <span className="text-[10px] text-slate-500">
-                  Click timestamp to jump playback
-                </span>
+                <span className="text-[10px] text-slate-500">Click timestamp to jump playback</span>
               </div>
               <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                 {activity.transcript.map((turn, idx) => {
                   const nextTurn = activity.transcript?.[idx + 1];
                   const isHighlighted =
-                    activity.hasAudio &&
+                    (activity.hasAudio || activity.audioUrl) &&
                     activeSec >= turn.timestampSec &&
                     (nextTurn ? activeSec < nextTurn.timestampSec : true);
 
@@ -258,6 +272,7 @@ export function LeadDetailView({
   allLeads,
   onSelectLead,
   onBack,
+  onOpenVault,
   onChangeStage,
   onUpdateLead,
   onToggleTask,
@@ -326,7 +341,6 @@ export function LeadDetailView({
 
   return (
     <div className="space-y-5">
-      {/* Breadcrumb + Lead Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm min-w-0">
           <button
@@ -335,7 +349,7 @@ export function LeadDetailView({
             className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800 cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Leads
+            Pipeline
           </button>
           <span className="text-slate-600">/</span>
           <span className="rounded bg-blue-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-blue-300">
@@ -345,11 +359,16 @@ export function LeadDetailView({
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="lead-switcher" className="text-xs text-slate-500">
-            Switch:
-          </label>
+          <button
+            type="button"
+            onClick={onOpenVault}
+            className="hidden sm:flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-sky-300 hover:bg-slate-800 cursor-pointer"
+          >
+            <Archive className="h-3.5 w-3.5" />
+            All Saved Summaries
+          </button>
           <select
-            id="lead-switcher"
+            aria-label="Switch active lead"
             value={lead.id}
             onChange={(e) => onSelectLead(e.target.value)}
             className="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-blue-500 focus:outline-none"
@@ -363,11 +382,11 @@ export function LeadDetailView({
         </div>
       </div>
 
-      {/* Header Card + 8-Stage Pipeline Bar */}
-      <section className="rounded-2xl border border-slate-800/80 bg-[#0f1625] p-4 sm:p-5">
+      {/* Header Card + 8-Stage Stepper */}
+      <section className="glass-card rounded-2xl p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3.5 min-w-0">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-base font-bold text-white shadow-lg shadow-blue-950/50">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 text-base font-bold text-white shadow-lg shadow-blue-950/60">
               {getInitials(lead.name)}
             </div>
             <div className="min-w-0">
@@ -408,7 +427,7 @@ export function LeadDetailView({
               className="flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
             >
               <PhoneIncoming className="h-3.5 w-3.5" />
-              Test Overlay
+              Demo Overlay
             </button>
             <button
               type="button"
@@ -416,7 +435,7 @@ export function LeadDetailView({
               className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-500 cursor-pointer"
             >
               <Phone className="h-3.5 w-3.5" />
-              Call Now
+              Call & Record
             </button>
             <button
               type="button"
@@ -429,7 +448,6 @@ export function LeadDetailView({
           </div>
         </div>
 
-        {/* Interactive 8-Stage Pipeline Stepper */}
         <div className="mt-5">
           <div className="mb-2 flex items-center justify-between text-[11px] text-slate-400">
             <span className="font-semibold uppercase tracking-wider">Sales Pipeline Stage</span>
@@ -450,7 +468,7 @@ export function LeadDetailView({
                         ? 'border-rose-500 bg-rose-500/20 text-rose-200'
                         : stage === 'Won'
                           ? 'border-emerald-500 bg-emerald-500/20 text-emerald-200'
-                          : 'border-blue-500 bg-blue-600 text-white shadow-sm'
+                          : 'border-sky-400 bg-blue-600 text-white shadow-sm'
                       : isPassed
                         ? 'border-blue-500/30 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20'
                         : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-600 hover:text-slate-200'
@@ -465,9 +483,8 @@ export function LeadDetailView({
         </div>
       </section>
 
-      {/* Main Split: Activity Timeline (Left) + Sidebar Metadata & Financials (Right) */}
+      {/* Main Split */}
       <div className="grid gap-5 xl:grid-cols-[1fr_340px]">
-        {/* Activity Column */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -508,7 +525,7 @@ export function LeadDetailView({
           <div className="space-y-3">
             {filteredActivities.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-500">
-                No matching activities yet. Log a call or simulate an incoming call to generate an AI summary.
+                No matching activities yet. Click Call & Record or Log Call / Note to generate an AI summary.
               </div>
             ) : (
               filteredActivities.map((act) => <ActivityRow key={act.id} activity={act} />)
@@ -516,10 +533,8 @@ export function LeadDetailView({
           </div>
         </section>
 
-        {/* Right Sidebar */}
         <aside className="space-y-4">
-          {/* Deal Financials */}
-          <div className="rounded-2xl border border-slate-800/80 bg-[#0f1625] p-4 space-y-3">
+          <div className="glass-card rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Deal Financials
@@ -528,7 +543,7 @@ export function LeadDetailView({
                 <button
                   type="button"
                   onClick={openEditFinance}
-                  className="text-xs font-medium text-blue-400 hover:text-blue-300 cursor-pointer"
+                  className="text-xs font-medium text-sky-400 hover:text-sky-300 cursor-pointer"
                 >
                   Edit
                 </button>
@@ -625,16 +640,14 @@ export function LeadDetailView({
               className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 cursor-pointer"
             >
               <Copy className="h-3.5 w-3.5" />
-              Send / Copy Lead Link
+              Send / Copy Lead Summary
             </button>
           </div>
 
-          {/* Follow-up Tasks */}
-          <div className="rounded-2xl border border-slate-800/80 bg-[#0f1625] p-4 space-y-3">
+          <div className="glass-card rounded-2xl p-4 space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               Follow-Up Tasks
             </h3>
-
             <div className="space-y-2">
               {lead.tasks.length === 0 ? (
                 <p className="text-xs text-slate-500">No tasks added yet.</p>
@@ -708,8 +721,7 @@ export function LeadDetailView({
             </form>
           </div>
 
-          {/* Attribution Metadata */}
-          <div className="rounded-2xl border border-slate-800/80 bg-[#0f1625] p-4 space-y-2.5">
+          <div className="glass-card rounded-2xl p-4 space-y-2.5">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               Attribution & Info
             </h3>

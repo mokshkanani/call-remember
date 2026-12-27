@@ -77,7 +77,7 @@ export function CallQueueView({
         {ranked.map(({ lead, priority }, idx) => (
           <div
             key={lead.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-[#0f1625] p-3.5 transition hover:border-slate-700"
+            className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5 transition hover:border-sky-500/35"
           >
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <span className="w-6 text-center font-mono text-xs text-slate-500 tabular-nums">

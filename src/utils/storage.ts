@@ -2,11 +2,12 @@ import type { CrmState } from '../types';
 import { DEFAULT_SETTINGS, SEED_LEADS } from '../data/seedLeads';
 import { validateCrmJson } from './validation';
 
-const STORAGE_KEY = 'call_remember_crm_v1';
+// Bumped to v2 so returning visitors automatically receive the fresh Call Remember v2 dataset
+export const STORAGE_KEY = 'call_remember_crm_v2';
 
 export function getSeedState(): CrmState {
   return {
-    version: 1,
+    version: 2,
     leads: SEED_LEADS,
     settings: DEFAULT_SETTINGS,
   };
@@ -33,6 +34,15 @@ export function saveCrmState(state: CrmState): { ok: boolean; error?: string } {
       ok: false,
       error: 'Could not save changes to browser storage (storage may be full or restricted).',
     };
+  }
+}
+
+export function getStorageUsageBytes(): number {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY) ?? '';
+    return new TextEncoder().encode(raw).length;
+  } catch {
+    return 0;
   }
 }
 

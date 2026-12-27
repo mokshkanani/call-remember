@@ -57,19 +57,19 @@ export function AnalyticsView({ leads }: AnalyticsViewProps) {
     <div className="space-y-5">
       {/* Revenue Recovery Summary */}
       <section className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-800/80 bg-[#0f1625] p-4">
+        <div className="glass-card rounded-2xl p-4">
           <div className="text-xs text-slate-400">Total Quoted</div>
           <div className="mt-1.5 text-2xl font-bold text-white tabular-nums">
             {formatINR(totalQuote)}
           </div>
         </div>
-        <div className="rounded-2xl border border-slate-800/80 bg-[#0f1625] p-4">
+        <div className="glass-card rounded-2xl p-4">
           <div className="text-xs text-slate-400">Collected Revenue</div>
           <div className="mt-1.5 text-2xl font-bold text-emerald-400 tabular-nums">
             {formatINR(totalCollected)}
           </div>
         </div>
-        <div className="rounded-2xl border border-slate-800/80 bg-[#0f1625] p-4">
+        <div className="glass-card rounded-2xl p-4">
           <div className="text-xs text-slate-400">Pending Dues</div>
           <div className="mt-1.5 text-2xl font-bold text-amber-400 tabular-nums">
             {formatINR(totalDue)}
